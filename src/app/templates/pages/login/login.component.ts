@@ -18,9 +18,11 @@ export class LoginComponent {
   
   constructor(private authService: AuthService, private router: Router) {
     // Redirect to admin if already logged in
-    if (this.authService.hasStoredSession()) {
-      this.router.navigate(['/projects']);
-    }
+    this.authService.isAuthenticatedOnce().subscribe((isAuthenticated) => {
+      if (isAuthenticated) {
+        this.router.navigate(['/projects']);
+      }
+    });
   }
   
   onSubmit(): void {
