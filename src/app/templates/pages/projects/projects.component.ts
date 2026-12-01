@@ -303,13 +303,19 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   downloadProjects(): void {
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(this.projects));
-    const downloadAnchorNode = document.createElement('a');
-    downloadAnchorNode.setAttribute('href', dataStr);
-    downloadAnchorNode.setAttribute('download', 'projects.json');
-    document.body.appendChild(downloadAnchorNode); // required for firefox
-    downloadAnchorNode.click();
-    downloadAnchorNode.remove();
+    this.adminProjectService.exportProjects().subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute('href', url);
+        downloadAnchorNode.setAttribute('download', `projects-${new Date().toISOString().slice(0, 10)}.zip`);
+        document.body.appendChild(downloadAnchorNode); // required for firefox
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+      error: (error) => console.error('Error exporting projects:', error),
+    });
   }
 
   checkOrientation(): void {

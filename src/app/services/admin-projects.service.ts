@@ -16,6 +16,11 @@ export class AdminProjectService {
         return this.http.get<Project[]>(this.apiUrl);
     }
 
+    /** Zip archive: projects.json + images/ (re-importable with insert.py) */
+    exportProjects(): Observable<Blob> {
+        return this.http.get(`${this.apiUrl}/export`, { responseType: 'blob' });
+    }
+
     getProject(id: string): Observable<Project> {
         return this.http.get<Project>(`${this.apiUrl}/${id}`);
     }
